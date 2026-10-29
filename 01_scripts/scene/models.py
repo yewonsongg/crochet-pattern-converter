@@ -117,6 +117,8 @@ class PlacedGraph:
   nodes: tuple[NodePlacement, ...]
   interactions: tuple[EdgeInteraction, ...]
   warnings: tuple[str, ...] = ()
+  effective_radius_px: float | None = None
+  effective_outer_count: int | None = None
 
 
 @dataclass(frozen=True)

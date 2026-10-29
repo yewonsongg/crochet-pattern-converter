@@ -78,6 +78,48 @@ def _assert_common_contract(trace) -> None:
     fields = label.split()
     assert len(fields) == 9
     assert int(fields[0]) == node.generated.class_id
+  if trace.pattern_sample.pattern_type == "radial":
+    placed = trace.placed_graph
+    assert placed.effective_radius_px is not None
+    assert placed.effective_radius_px >= trace.pattern_sample.parameters["radius_px"]
+    authored_count = trace.pattern_sample.parameters["outer_count"]
+    assert placed.effective_outer_count >= authored_count
+    assert placed.effective_outer_count >= math.floor(
+      authored_count * placed.effective_radius_px
+      / trace.pattern_sample.parameters["radius_px"] + 0.5
+    )
+    spacing_ratio = (
+      placed.effective_radius_px / placed.effective_outer_count
+      / (trace.pattern_sample.parameters["radius_px"] / authored_count)
+    )
+    assert 0.8 <= spacing_ratio <= 1.2
+    assert placed.effective_outer_count == sum(
+      node.context.get("ring_index") == trace.pattern_sample.parameters["ring_count"]
+      and node.role in {"ring_a", "ring_b"}
+      for node in trace.slot_graph.nodes
+    )
+    center = next(item for item in placed.nodes if item.node.assignment.slot.role == "center")
+    clearance = trace.pattern_sample.parameters["center_clearance_px"]
+    for item in placed.nodes:
+      if item.node.assignment.slot.context.get("ring_index") != 1:
+        continue
+      axis = tuple(
+        (item.center_px[index] - center.center_px[index])
+        / math.dist(item.center_px, center.center_px)
+        for index in (0, 1)
+      )
+      center_edge = max(
+        sum(point[index] * axis[index] for index in (0, 1))
+        for point in center.scene_obb
+      )
+      node_edge = min(
+        sum(point[index] * axis[index] for index in (0, 1))
+        for point in item.scene_obb
+      )
+      assert node_edge - center_edge >= clearance - 1e-7
+  else:
+    assert trace.placed_graph.effective_radius_px is None
+    assert trace.placed_graph.effective_outer_count is None
 
 
 def main() -> None:
@@ -158,7 +200,7 @@ def main() -> None:
   _assert_common_contract(radial)
   assert radial.assigned_graph.nodes[0].class_key == ("instructive", "ring")
   ring_count = int(radial.pattern_sample.parameters["ring_count"])
-  outer_count = int(radial.pattern_sample.parameters["outer_count"])
+  outer_count = radial.placed_graph.effective_outer_count
   ring_node_count = sum(
     max(1, math.floor(outer_count * ring_index / ring_count + 0.5))
     for ring_index in range(1, ring_count + 1)
@@ -177,6 +219,17 @@ def main() -> None:
   } == {
     "ring_a"
   }
+
+  dense_radial = _generate(cases["radial_dense"], sampling, scene)
+  _assert_common_contract(dense_radial)
+  assert (
+    dense_radial.placed_graph.effective_radius_px
+    > dense_radial.pattern_sample.parameters["radius_px"]
+  )
+  assert (
+    dense_radial.placed_graph.effective_outer_count
+    > dense_radial.pattern_sample.parameters["outer_count"]
+  )
 
   radial_interstitial = _generate(cases["radial_interstitial"], sampling, scene)
   _assert_common_contract(radial_interstitial)
@@ -202,16 +255,35 @@ def main() -> None:
 
   overlap = _generate(cases["overlap_stress"], sampling, scene)
   _assert_common_contract(overlap)
-  assert any(interaction.intersects for interaction in overlap.placed_graph.interactions)
+  assert any(
+    interaction.intersects and interaction.edge.relationship != "center_to_ring"
+    for interaction in overlap.placed_graph.interactions
+  )
   assert any(interaction.overlap_area_px2 > 0 for interaction in overlap.placed_graph.interactions)
+
+  for case_id, expected_count in (("grid_252_symbols", 252), ("radial_253_symbols", 253)):
+    trace = _generate(cases[case_id], sampling, scene)
+    _assert_common_contract(trace)
+    assert len(trace.slot_graph.nodes) == expected_count
+    assert len(trace.rendered_scene.yolo_labels) == expected_count
+    assert not trace.placed_graph.warnings
+    if case_id == "radial_253_symbols":
+      assert trace.placed_graph.effective_outer_count == 55
+      assert trace.placed_graph.effective_radius_px == 440.0
+      radial_pitch = trace.placed_graph.effective_radius_px / 8
+      tangential_pitch = 2 * math.pi * trace.placed_graph.effective_radius_px / 55
+      assert 0.9 <= radial_pitch / tangential_pitch <= 1.2
 
   checked = {
     "grid_sparse",
     "grid_all_classes",
     "grid_interstitial",
     "radial_center_ring",
+    "radial_dense",
     "radial_interstitial",
     "overlap_stress",
+    "grid_252_symbols",
+    "radial_253_symbols",
   }
   for case_id, case in cases.items():
     if case_id not in checked:

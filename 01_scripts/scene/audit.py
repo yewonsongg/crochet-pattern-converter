@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from io import BytesIO
-from math import ceil
+from math import ceil, tau
 
 from PIL import Image, ImageDraw
 
@@ -103,6 +103,25 @@ def draw_placed_graph(graph: PlacedGraph, *, preview_size: int = 900) -> Image.I
     center = _scale_point(placement.center_px, scale)
     draw.ellipse((center[0] - 3, center[1] - 3, center[0] + 3, center[1] + 3), fill="black")
   draw.text((10, 10), "Placed graph: blue OBB; red edge = intersecting; magenta OBB = clipped", fill="black")
+  if graph.effective_radius_px is not None:
+    parameters = graph.realized_graph.assigned_graph.slot_graph.pattern.parameters
+    draw.text(
+      (10, 28),
+      f"Radial radius: sampled {float(parameters['radius_px']):.1f}px, placed {graph.effective_radius_px:.1f}px",
+      fill="black",
+    )
+    draw.text(
+      (10, 46),
+      f"Outer-ring nodes: sampled {parameters['outer_count']}, placed {graph.effective_outer_count}",
+      fill="black",
+    )
+    radial_pitch = graph.effective_radius_px / int(parameters["ring_count"])
+    tangential_pitch = tau * graph.effective_radius_px / graph.effective_outer_count
+    draw.text(
+      (10, 64),
+      f"Ring pitch: radial {radial_pitch:.1f}px, outer arc {tangential_pitch:.1f}px",
+      fill="black",
+    )
   return image
 
 

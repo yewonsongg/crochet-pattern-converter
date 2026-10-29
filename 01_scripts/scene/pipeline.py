@@ -57,14 +57,31 @@ def generate_scene_trace(
   pattern_sample = _sample_pattern(
     scene_config, scene_seed, scene_id, pattern, pattern_overrides, chart_scale,
   )
-  slot_graph = _construct_slot_graph(scene_config, pattern_sample)
-  assigned_graph = _assign_classes(
-    scene_config, slot_graph, forced_role_classes or {},
-  )
-  realized_graph = _realize_nodes(
-    scene_config, sampling_config, assigned_graph, alpha_threshold,
-  )
-  placed_graph = _place_graph(scene_config, realized_graph)
+  authored_count = int(pattern_sample.parameters["outer_count"]) if pattern_sample.pattern_type == "radial" else None
+  authored_radius = float(pattern_sample.parameters["radius_px"]) if authored_count is not None else None
+  effective_count = authored_count
+  if authored_count is not None and (authored_count <= 0 or authored_radius <= 0):
+    raise ValueError("Radial outer_count and radius_px must be positive.")
+  for _ in range(12):
+    slot_graph = _construct_slot_graph(scene_config, pattern_sample, effective_count)
+    assigned_graph = _assign_classes(
+      scene_config, slot_graph, forced_role_classes or {},
+    )
+    realized_graph = _realize_nodes(
+      scene_config, sampling_config, assigned_graph, alpha_threshold,
+    )
+    placed_graph = _place_graph(scene_config, realized_graph)
+    if authored_count is None:
+      break
+    target_count = max(
+      authored_count,
+      int(math.floor(authored_count * placed_graph.effective_radius_px / authored_radius + 0.5)),
+    )
+    if target_count <= effective_count:
+      break
+    effective_count = target_count
+  else:
+    raise RuntimeError("Radial count and radius did not stabilize within 12 passes.")
   rendered_scene = _render_scene(scene_config, placed_graph)
   return SceneTrace(
     pattern_sample, slot_graph, assigned_graph, realized_graph, placed_graph, rendered_scene,
@@ -139,11 +156,15 @@ def _weighted_choice(weights: Mapping[str, float], rng: np.random.Generator) -> 
   return names[int(rng.choice(len(names), p=probabilities))]
 
 
-def _construct_slot_graph(config: SceneConfiguration, sample: PatternSample) -> SlotGraph:
+def _construct_slot_graph(
+  config: SceneConfiguration,
+  sample: PatternSample,
+  effective_outer_count: int | None = None,
+) -> SlotGraph:
   if sample.pattern_type == "grid":
     return _grid_slots(sample)
   if sample.pattern_type == "radial":
-    return _radial_slots(sample)
+    return _radial_slots(sample, effective_outer_count)
   raise KeyError(sample.pattern_type)
 
 
@@ -212,9 +233,9 @@ def _grid_slots(sample: PatternSample) -> SlotGraph:
   return SlotGraph(sample, tuple(nodes), tuple(edges))
 
 
-def _radial_slots(sample: PatternSample) -> SlotGraph:
+def _radial_slots(sample: PatternSample, effective_outer_count: int | None = None) -> SlotGraph:
   ring_count = int(sample.parameters["ring_count"])
-  outer_count = int(sample.parameters["outer_count"])
+  outer_count = effective_outer_count if effective_outer_count is not None else int(sample.parameters["outer_count"])
   phase = float(sample.parameters["phase_deg"])
   nodes = [SlotNode("center_00", "center", 0, (0.0, 0.0), {"kind": "center"})]
   rings: list[list[str]] = []
@@ -397,11 +418,83 @@ def _realize_nodes(
   return RealizedGraph(graph, tuple(nodes))
 
 
+def _rotation_deg(pattern_definition: Mapping[str, Any], node: RealizedNode) -> float:
+  slot = node.assignment.slot
+  orientation = pattern_definition["roles"][slot.role]["orientation"]
+  orientation_kind = orientation["kind"]
+  angle = float(orientation.get("angle_deg", 0.0))
+  if orientation_kind == "radial_outward":
+    angle = float(slot.context["angle_deg"]) + float(orientation.get("offset_deg", 0.0))
+  elif orientation_kind == "edge_aligned":
+    angle = float(slot.context["edge_angle_deg"]) + float(orientation.get("offset_deg", 0.0))
+  elif orientation_kind != "fixed":
+    raise ValueError(f"Unsupported orientation kind: {orientation_kind!r}.")
+  jitter = orientation.get("jitter_deg")
+  if jitter:
+    angle += float(_sample_value(jitter, np.random.default_rng(node.assignment.pose_seed)))
+  return angle
+
+
+def _rotated_local_obb(node: RealizedNode, rotation_deg: float) -> np.ndarray:
+  local_width, local_height = node.generated.canvas_size_px
+  matrix = placement_matrix(
+    local_center=(local_width / 2.0, local_height / 2.0),
+    scene_center=(0.0, 0.0),
+    rotation_deg=rotation_deg,
+  )
+  return transform_points(node.local_obb, matrix)
+
+
+def _effective_radial_radius(
+  graph: RealizedGraph,
+  rotations: Mapping[str, float],
+) -> float:
+  """Expand concentric spacing until every first-ring OBB clears the center."""
+  sample = graph.assigned_graph.slot_graph.pattern
+  authored_radius = float(sample.parameters["radius_px"])
+  ring_count = int(sample.parameters["ring_count"])
+  clearance = float(sample.parameters["center_clearance_px"])
+  if not math.isfinite(clearance) or clearance < 0:
+    raise ValueError("center_clearance_px must be finite and nonnegative.")
+  center = next(node for node in graph.nodes if node.assignment.slot.role == "center")
+  center_id = center.assignment.slot.slot_id
+  center_obb = _rotated_local_obb(center, rotations[center_id])
+  required_first_radius = 0.0
+  for node in graph.nodes:
+    slot = node.assignment.slot
+    if slot.context.get("ring_index") != 1:
+      continue
+    axis = np.asarray(slot.structural_position, dtype=np.float64)
+    axis /= np.linalg.norm(axis)
+    node_obb = _rotated_local_obb(node, rotations[slot.slot_id])
+    required_first_radius = max(
+      required_first_radius,
+      float(np.max(center_obb @ axis) - np.min(node_obb @ axis)) + clearance,
+    )
+  # Ring one sits at one ring_count-th of the effective outer radius.
+  return max(authored_radius, ring_count * required_first_radius)
+
+
 def _place_graph(config: SceneConfiguration, graph: RealizedGraph) -> PlacedGraph:
   sample = graph.assigned_graph.slot_graph.pattern
   width, height = sample.canvas_size_px
   canvas_center = (width / 2.0, height / 2.0)
   pattern_definition = config.patterns["patterns"][sample.pattern_type]
+  rotations = {
+    node.assignment.slot.slot_id: _rotation_deg(pattern_definition, node)
+    for node in graph.nodes
+  }
+  effective_radius = (
+    _effective_radial_radius(graph, rotations) if sample.pattern_type == "radial" else None
+  )
+  effective_outer_count = (
+    sum(
+      node.assignment.slot.context.get("ring_index") == int(sample.parameters["ring_count"])
+      and node.assignment.slot.role in {"ring_a", "ring_b"}
+      for node in graph.nodes
+    )
+    if sample.pattern_type == "radial" else None
+  )
   placements = []
   warnings = []
   for node in graph.nodes:
@@ -412,23 +505,12 @@ def _place_graph(config: SceneConfiguration, graph: RealizedGraph) -> PlacedGrap
         canvas_center[1] + slot.structural_position[1] * float(sample.parameters["pitch_y_px"]),
       )
     else:
-      radius = float(sample.parameters["radius_px"])
+      radius = effective_radius
       center = (
         canvas_center[0] + slot.structural_position[0] * radius,
         canvas_center[1] + slot.structural_position[1] * radius,
       )
-    orientation = pattern_definition["roles"][slot.role]["orientation"]
-    orientation_kind = orientation["kind"]
-    base_angle = float(orientation.get("angle_deg", 0.0))
-    if orientation_kind == "radial_outward":
-      base_angle = float(slot.context["angle_deg"]) + float(orientation.get("offset_deg", 0.0))
-    elif orientation_kind == "edge_aligned":
-      base_angle = float(slot.context["edge_angle_deg"]) + float(orientation.get("offset_deg", 0.0))
-    elif orientation_kind != "fixed":
-      raise ValueError(f"Unsupported orientation kind: {orientation_kind!r}.")
-    jitter = orientation.get("jitter_deg")
-    if jitter:
-      base_angle += float(_sample_value(jitter, np.random.default_rng(node.assignment.pose_seed)))
+    base_angle = rotations[slot.slot_id]
     local_width, local_height = node.generated.canvas_size_px
     matrix = placement_matrix(
       local_center=(local_width / 2.0, local_height / 2.0),
@@ -461,7 +543,10 @@ def _place_graph(config: SceneConfiguration, graph: RealizedGraph) -> PlacedGrap
       overlap_area_px2=overlap_area,
       intersects=overlap_area > 1e-8,
     ))
-  return PlacedGraph(graph, tuple(placements), tuple(interactions), tuple(warnings))
+  return PlacedGraph(
+    graph, tuple(placements), tuple(interactions), tuple(warnings),
+    effective_radius, effective_outer_count,
+  )
 
 
 def _render_scene(config: SceneConfiguration, graph: PlacedGraph) -> RenderedScene:
