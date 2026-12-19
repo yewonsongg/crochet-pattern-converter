@@ -1,0 +1,119 @@
+# RAD-02 — Graphical realization and structural phenotype calibration
+
+**Date:** 2026-12-17 | **Status:** Commission specification, proposed for adoption by dispatch.
+
+**Governing semantics:** `evidence/rad-01/generative-schema.md` plus `generative-schema-amendment-01.md`. **Execution:** `radial-02-commission.md`. **Reference evidence:** `radial-02-reference-analysis.md`, supplied natural charts, and RAD-01 closure/gallery. The prior functional specification in `evidence/rad-01/radial-generation-spec.md` is the retained capability baseline, not a new commission to reimplement from scratch. This specification refines contact, density, binding and graphical sampling provisions where stated. Preserve all other applicable prior contracts.
+
+## 1. Objective and operating boundary
+
+Improve the diagrammatic presentation and expressive capacity of the existing operational radial generator, while protecting construction plausibility, existing upstream stochastic glyph generation, the sixteen-class detection task, and corpus-scale generation. Provide an intelligible configuration and inspection surface for an Owner who primarily develops at the declarative symbol/schema level.
+
+Implement refinements in the RAD-01 pathway or an explicitly versioned successor. Retain reproducible access to RAD-01 behavior as a comparison baseline, and preserve the original slot-first exposure generator. No new detection classes, changed class order, child labels inside compounds, physical crochetability requirement, universal grammar, or nonradial successor. Do not attempt to reproduce all supplied natural charts. Do not train on reference images or run a production corpus.
+
+| Requirement | Mandatory result |
+|---|---|
+| Q01 | Upstream parameter authority and propagation audit; Owner-facing controls and paired diagnostics |
+| Q02 | Relationship-dependent graphical attachment clearance independent of semantic topology |
+| Q03 | Decoupled symmetry and sector population; dense solid construction mechanisms and occupancy diagnostics |
+| Q04 | Ordered distributed bindings to chain spaces; distinct compound and independent group mappings |
+| Q05 | Configurable graphical correlation and meaningful per-glyph stochasticity preserving construction |
+| Q06 | Matched comparisons, inspectable traces and qualitative natural-chart review |
+| Q07 | Regression, semantic, geometric and annotation assurance; corpus operation and performance evidence |
+| Q08 | Documented execution, replay, configuration, effective parameter authority and closure |
+
+## 2. Q01 — Upstream authority and propagation
+
+Start by auditing the actual current radial path. The historical closure reports reuse of `generation/core/sampling`, registry, seeds, rasterization and OBB utilities, but also shared stage prototypes, scene stroke overrides and explicit group-count/type conditioning. Establish which parameters actually govern the generated image, not merely which config files are loaded.
+
+Deliver an inventory organized by supported class and parameter/component role, with source config/key and applicable conditional branch, scope, authority, effective override/normalization, output/observable effect and how Owner changes it. Include irrelevant/unused parameters, alternative modes and rationale. Cover the existing supported radial classes (ring, ch, hdc, dc, tr, increase), all supported upstream parameters pertinent to them, and component overrides that alter child distributions. Distinguish symbol sampler output, actual generated geometry, geometric fitting and final rendered appearance. It is acceptable that some parameters have no downstream effect in a particular construction or policy, provided this is intentional, intelligible and documented. Do not claim every primitive setting controls compound children; audit the actual child sampling contract.
+
+Perform fixed-program, controlled before/after parameter perturbation tests using temporary config copies or explicit supported override fixtures; do not mutate Owner configurations to demonstrate propagation. Select sufficiently different legal values/distributions and inspect effective parameters and geometric evidence, not only image hash changes. At minimum:
+
+| Probe | Expected assurance |
+|---|---|
+| dc crossbar angle and position or bar/stem ratio | Eligible ordinary dc visibly responds; sampled and realized values explain effect |
+| dc component appearance in an increase | Demonstrate actual inherited or component-specific source; test appropriate child distribution if primitive setting is overridden |
+| ch aspect ratio | Eligible arch links respond; fitting effects documented |
+| increase geometry/component parameter | Supported compound retains class and internal multiplicity while appearance responds where authorized |
+| increase default count/type | Construction-authorized count/type prevails; corresponding output ports and annotation count unchanged |
+| upstream stroke distribution | Explicitly show inheritance or scene-policy override, and how to select a policy that permits upstream variation |
+| relative size or absolute stem length | Show what is retained vs normalized by geometry; verify shape and port consistency |
+| upstream config identity change | Reproducibility manifest records effective configuration/digests; no stale cached sampling across configurations |
+
+Repeat selected probes for shared and independent appearance modes. Where a probe cannot apply to a supported parameter, supply evidence and a substitute covering the same risk. A non-effect is not a failure if required semantic conditioning or a deliberately chosen documented policy explains it; accidental shadowing or duplicated unrelated distributions must be remediated. Add automated checks for representative inherited and conditioned parameters; include images, boxes, and sampled/realized tables. Keep original symbol distributions, class ontology and legacy output contracts unchanged. If an upstream API needs a minimal extension, isolate, test and justify it.
+
+Provide a practical notebook inspection interface (preferably extending an existing notebook convention, or a comparably accessible small new notebook/interactive entry point). It must let Owner change supported upstream configurations and radial options, choose fixed seeds/programs and graphical policies, inspect before/after glyph/scene render and OBB/anchor checkpoints, and replay a selected batch record without editing geometry internals. Supply a concise example for dc and compound-child changes. A CLI alone is insufficient unless accompanied by a comparably usable interactive/configuration workflow and a demonstrated explanation of how to inspect it. A full GUI is not required.
+
+## 3. Q02 — Graphical attachment clearance
+
+Implement an explicit realization policy consistent with amendment A02. Preserve logical construction targets and intended binding identities. Record producer port, logical binding location, consumer visible port/termination, expected offset or gap, actual realized values and residual. Where a producer target is defined by a structure rather than a single point, record the selected site. Reference geometry must remain verifiable independently of the final ink. A declared intentional gap is not an anchor error.
+
+Required relation coverage:
+
+| Relation | Minimum supported behavior |
+|---|---|
+| Ordinary/compound stitch to preceding stitch or compound top | Positive clearance mode and connected/legacy-like control; alignment and class-defining geometry preserved |
+| First stitch to foundation | Configurable separation; no loss of site identity or order |
+| Independent consecutive chain links | Touch/near-touch and separated conventions; preserve sequence, path tangents and intended arch geometry |
+| Bridge endpoint to support | Relationship-specific gap/alignment; endpoints remain bound to supporting structures |
+| Stitch/group to chain space | Positive clearance and appropriate site alignment, including distributed mode |
+| Unrelated glyphs | Reject unintended problematic ink contact/obscuration under documented heuristics |
+| Internal compound constituent geometry | Preserve upstream morphology and annotation granularity; no generic inter-glyph gap applied internally |
+
+Provide normalized, bounded configurable clearance policies and sensible defaults, with positive ordinary stitch clearance in the naturalistic policy. Normalize to local stroke and/or glyph dimensions and account for raster sampling. Permit coherent scene-level variation, relation-specific parameters and controlled local variation. Choose provisional numeric supports after experimentation; no real-chart population parameters have been established. State units, default and support, whether the parameter controls visible ink or centerline distance, and effective gaps after rasterization. Preserve legacy/contact mode for comparison; do not require that every new policy disconnect all chains.
+
+Do not achieve separation via indiscriminate image erosion, random positional drift, class change, or blanket reduction of all glyphs. Use port-aware placement and/or bounded compatible fitting; preserve relative shape distributions and explain unavoidable adjustments. Do not use OBB intersection as a substitute for ink contact. Measure actual rendered or equivalent mask ink at declared alpha/threshold and resolution, with independent glyph masks or other reliable pair identity method; report touch/overlap, near-gap distances and unexpected collisions. Document limitations such as anti-aliasing and multiway contact. Positive-clearance fixtures must show measurable positive separation for targeted pairs, not merely different centers. If a tiny gap is not resolvable at the final raster, report it as such. Validate required contact/clearance at selected scale with positive and negative tests (misaligned target, accidental collision, intended clearance, valid internal compound, chain modes).
+
+## 4. Q03 — Solid construction occupancy and density
+
+Introduce independent controls over symmetry order and initial population per sector, using coherent foundation sites and ordered operations. At minimum demonstrate two valid initial sector widths at one symmetry order and variation in expansion/continuation schedules. Distinguish the number of ring-glyph components from the logical site count; use compatible existing foundation realization and report how sites are allocated. A single foundation glyph may expose multiple sites; do not change its detection count or assert a physical capacity rule.
+
+Extend supported solid construction programs to permit substantial circumferential occupancy over successive stages, rather than repeated narrow radial branches. Build coherent dense rounds through program population and ordered distributed expansion; vary growth with current frontier width and appropriate stage dimensions. Keep later output use and order explicit. Placement can adjust pitch, angular shares and allowed scale within bounds but must not add/delete operations. Do not improve a density metric by drawing larger boxes or stretching unrelated glyphs beyond their supported morphology. Do not fill deliberately open fan or lace voids.
+
+Provide a documented angular occupancy diagnostic for relevant stages, e.g., union of angular intervals subtended by visible stitch bands or local projected glyph spans on a declared guide circle. Specify how glyphs spanning radii, wide compounds, gaps, wraparound, overlapping intervals and intentional open regions are handled. Report stage population, angular occupancy/gaps and radial separation/pitch relative to glyph dimensions. A practical proxy is acceptable if its limitations are clear and it discriminates sparse from dense examples; use visual review as well. Do not equate ink-area percentage or global scale with round occupancy.
+
+Demonstrate at least one dense solid deterministic reference with multiple clearly differentiated rounds and meaningful inherited expansion; include low-density comparator with the same symmetry order and common graphical policy. Provide stochastic examples with more than one supported width and expansion schedule. Show that increased occupancy comes from population/layout changes rather than incidental global resizing. Preserve sparse and openwork modes. No numerical chart-frequency or gauge target is imposed.
+
+## 5. Q04 — Distributed chain-space binding and mapping
+
+Retain existing crown-based binding. Add a mode in which one addressable chain-space target supports multiple distinct, ordered binding sites along an appropriate realized arch/locus. Define eligible site interval, order, position/parameterization, allowed reuse, and how a binding relates to the arch geometry rather than treating arbitrary nearby chain links as stitch-top targets. Distinguish the chain link objects, the logical space and the sites used to realize later operations. Do not create labels for the space or binding sites.
+
+Demonstrate a chain arch with multiple independently drawn primitive stitches distributed along it, forming a broad fan-like band. Each primitive has its own base, output and label; they share the space identity and explicit group/motif membership. Demonstrate a later stage correctly referencing their distinct ordered tops. Preserve the existing one-compound shared-base increase alternative, with constituent outputs and one OBB, where supported. Provide a comparison of crown, shared-base compound and distributed independent group, including their different mappings. If the construction or detection count changes, label it a structural/mapping comparison, not an appearance-only one.
+
+Validate correct target type, locus membership/tolerance, distinct ordered sites in distributed mode, declared reuse, output lineage, cyclic order, and subsequent-stage compatibility. Wrong, foreign, duplicate (where disallowed), out-of-order and off-locus bindings must be rejected by suitable tests. Use existing glyph samplers/ports and shape-aware placement. Infill and continuation should compose with supported solid/openwork stages; do not hard-code a reference image as an exceptional renderer case. Support stochastic choice of distributed vs crown mode and group sizes within documented compatible bounds, with meaningful recurrence. More elaborate variable arch segmentation, elongated petals, and general target manifolds are out of scope.
+
+## 6. Q05 — Configurable graphical stochasticity
+
+Maintain structural construction sampling independent of graphical correlation. Provide configurable sampling at meaningful scopes: scene, round/stage, motif definition, motif instance and individual glyph (implementation may share equivalent scopes where a particular program has no meaningful distinction; document them). At least a coherent naturalistic mode and a genuinely independent per-symbol mode are mandatory, along with exact deterministic references. Expose intermediate scope selection for appropriate parameters, not an exhaustive Cartesian product of all config fields. Respect upstream component policies; support upstream-defined child variation, without requiring a redesign of compound generators.
+
+An independent mode must independently sample eligible intrinsic graphical parameters, not simply jitter poses or stroke width on one shared glyph. It must remain constrained by class identity and construction-relevant parameters (e.g., count/type for increases and link count for bridges). A scene-wide override that prevents intended upstream per-glyph variation must be selectable or documented as a genuine required constraint. Preserve graphical variation after fitting where feasible; audit and disclose normalization that erases it. Allow correlated and heterogeneous modes through the same construction program, with independent keyed structural and appearance seeds. No fixed optimal mixture or requirement to make every output naturalistic is authorized.
+
+Test identical construction and signature across style scopes for fixed programs, demonstrate repeatable within-scope sharing vs actual across-glyph variation using sampled and realized values, and retain exact structural recurrence even when appearance differs. Confirm no topology or label corruption. For controlled paired comparisons, do not hide geometry failures by silently redrawing a different program. If a style cannot realize a fixed program, report the rejection or explicit bounded style/pose retry with program fixed; retain original failures. Ordinary batch retries may redraw only as already authorized and recorded. Expose scope policy and effective settings in trace/manifest/config identity.
+
+## 7. Q06 — Matched visual and diagnostic evidence
+
+Regenerate RAD-01 P0–P3 (or use reproducible archived outputs) and retain baseline reproducibility evidence. Provide paired visual comparisons A–F as defined in `radial-02-reference-analysis.md`, using more than one example for each major mechanism where feasible. Minimum engineering default: two interpretable comparisons per pair type, with relevant reference case and stochastic case coverage; one integrated comparison may serve multiple purposes if changes are separately isolated elsewhere. Include dense and sparse solids, fan compounds, openwork crown/distributed, and composed scenes, plus deliberate graphical randomization. Retain all selected seeds/options and failures. Do not cherry-pick only easy or visually successful cases. Include fixed construction programs and seeds, annotated differences, raw charts, OBBs, and selected port/clearance/occupancy traces. Provide a contact sheet usable without running code plus full-resolution examples for close inspection.
+
+Explain observed benefits, regressions and remaining phenotype flaws. Use the natural references as qualitative anchors, not exact templates, training images or statistically valid target distributions. The Owner will make final visual acceptance. Report the evidence even if the visual improvement is ambiguous; iterate on remediable problems within scope.
+
+## 8. Q07 — Mechanical, regression and operational acceptance
+
+Retain applicable RAD-01 checks: valid references and target lineage, order and closure, mapping and multiplicity, count-preserving realization, finite bounded nondegenerate OBBs consistent with rendered ink, visible objects, deterministic replay, actual PNG/label readback, bounded-memory batch export, retry accounting, duplicate diagnostics and both split modes. Preserve canonical 1280×1280 default and YOLO OBB format, unchanged class list and one label per detection object. No silent clipping/label drop, no hidden legacy fallback, no natural reference leakage into generated corpus. Add tests for Q01–Q05 and existing behavior. Preserve access to the original exposure pathway and RAD-01 comparison mode or exact archived runnable revision/config; describe any changed API and compatibility layer. No unrelated global sampling changes or repairs to known stale tests merely to obtain green output.
+
+Record current baseline test results at intake, not solely historical results. RAD-01 reported 46 passed/13 failed in the full importlib pytest run, nine of nine isolated radial tests, 12/18 legacy standalone script passes, and an existing duplicate-module default collection issue. Recheck actual checkout; isolate new failures and remediate within scope. If the pre-existing baseline has changed, report why where established. Include relevant standalone entry points; pytest alone does not exercise every script.
+
+For corpus integrity, maintain stable scene identity, effective config and source provenance, versioned structural signature as necessary, image and label digests, attempts and split membership. Signature must distinguish new semantic binding/population modes when structurally different; graphical-only policies must not alter signature. Document equivalence and compatibility of old/new signatures, migration or separation, and risks when merging separately generated exports. Group splitting must hold a canonical construction together across appearance variants within the applicable export; scene variants derived from one program/scene intended as matched augmentations must not straddle partitions. Do not claim duplicate/split checks eliminate perceptual leakage. Test both split modes, bounded retries, duplicate/restart/infeasibility handling and repeatable single/batch replay. Keep comparison fixtures and source charts outside train/val data.
+
+### Evaluation and performance protocol
+
+Use a declared seed protocol independent of selected visual fixtures. Engineering default: at least 300 accepted stochastic scenes in a stratified evaluation spanning the four RAD-01 families or their supported successor capability strata, with at least 50 assigned to each (overlap permitted and reported); separately run at least 500 accepted default-mixture scenes for uncurated operational/performance comparison. Exercise naturalistic and independent style modes, low/high supported population, crown/distributed modes and composition; if default mixture underexercises a required feature, add targeted cases and identify them. Include a reproducibly selected gallery of at least 24 accepted stochastic scenes spanning conditions and observed extremes. Report all requested/attempted/accepted/retried/rejected/shortfall counts, structural signatures and frequency concentration, family and class distributions, stage widths, occupancy and separation summaries, binding modes and scope variation, failures by mechanism and realized fit adjustments. Do not hide retries or omit poor outcomes. These sample counts are pragmatic defaults, not statistical guarantees; deviations require justified report and reduced confidence, not silent waiver. Required mechanisms must be exercised.
+
+Benchmark actual export on same host/settings for baseline and new modes where feasible, separating startup from steady-state and reporting throughput, memory (including observed RSS across count), output bytes/scene, retries and storage/time projections for 100k and 1M scenes. RAD-01's reported 22.32 scenes/s and ~107 MB plateau are context, not a fixed SLA. Explain material regression, identify bottlenecks and perform bounded remediation if operational scale is materially compromised. Report default mixture and any stress modes separately; extrapolations are not guarantees. No million-scene run required. Maintain streaming bounded-memory design. A significant unresolved throughput/failure-rate issue must be explicitly reflected in closure disposition.
+
+## 9. Q08 — Documentation and closure evidence
+
+Deliver code/config/tests, Owner-facing parameter authority reference, runnable inspection surface, explicit examples of configuration changes, policy/option defaults and supports, replay and export guide, trace/manifest schema changes, reference and paired galleries/diagnostics, quantitative results and test/regression evidence. The execution document specifies the closure ledger and file inventory. Distinguish mechanically established behavior, inference from visual inspection, provisional calibration, and open empirical questions. Do not declare Owner visual acceptance or detector-training readiness on the Owner's behalf.
+
+## 10. Deferred / non-goals
+
+Round color conventions; joining/turning/starting chains and instructional asymmetry; new classes or exhaustive coverage of all 16 in radial scenes; general floral/petal and irregular geometry; nonradial generators; global corpus mixture optimization; detector training; empirical real-chart distribution estimation; physical gauge/crochetability; unrelated cleanup or production infrastructure. Document any discovered consequential limitation but do not automatically expand scope.
